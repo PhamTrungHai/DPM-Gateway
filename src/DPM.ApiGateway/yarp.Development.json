@@ -1,0 +1,24 @@
+{
+  "ReverseProxy": {
+    "Routes": {
+      "workflow-route": {
+        "ClusterId": "workflow-cluster",
+        "Match": {
+          "Path": "/{tenant}/workflow/api/{**catch-all}"
+        },
+        "Transforms": [
+          { "PathPattern": "/{**catch-all}" }
+        ]
+      }
+    },
+    "Clusters": {
+      "workflow-cluster": {
+        "Destinations": {
+          "workflow-api": {
+            "Address": "https://vtgpt.vuthao.com:8047"
+          }
+        }
+      }
+    }
+  }
+}
