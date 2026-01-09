@@ -4,7 +4,7 @@
       "workflow-route": {
         "ClusterId": "workflow-cluster",
         "Match": {
-          "Path": "/{tenant}/workflow/api/{**catch-all}"
+          "Path": "/workflow/api/{**catch-all}"
         },
         "Transforms": [
           { "PathPattern": "/{**catch-all}" }
