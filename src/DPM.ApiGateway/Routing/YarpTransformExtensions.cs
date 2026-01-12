@@ -1,5 +1,4 @@
 ﻿using DPM.ApiGateway.Routing.Transforms;
-using System.Security.Claims;
 using Yarp.ReverseProxy.Transforms;
 using Yarp.ReverseProxy.Transforms.Builder;
 
@@ -16,7 +15,7 @@ namespace DPM.ApiGateway.Routing
 			// 1. Remove Authorization (Gateway chịu trách nhiệm auth)
 			ctx.AddRequestTransform(context =>
 			{
-				//context.ProxyRequest.Headers.Remove("Authorization");
+				context.ProxyRequest.Headers.Remove("Authorization");
 				return ValueTask.CompletedTask;
 			});
 

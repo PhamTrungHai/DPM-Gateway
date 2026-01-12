@@ -53,22 +53,13 @@ Kiến trúc được xây dựng theo mô hình **Claims-based Routing for SaaS
 
 ---
 
-### 3.3 Claims-based Tenant Resolution
+### 3.3 Hybrid Tenant Resolution (Subdomain + JWT)
 
-* Tenant được xác định **duy nhất từ JWT claims**
-* Các claim hợp lệ:
-
-  * `tenant_id`
-  * `tid`
-  * `org_id`
-
-❌ Gateway **KHÔNG** lấy tenant từ:
-
-* Header client gửi lên
-* Query string
-* Request body
-
-➡️ Điều này ngăn client giả mạo tenant.
+* Primary Resolution (Định danh): Tenant được xác định bởi Subdomain ({tenant}.api.dpm.com).
+* Security Check (Bảo mật):
+  * Nếu request có JWT (Authenticated), Gateway BẮT BUỘC so sánh Subdomain Tenant và JWT Tenant Claim.
+  * Nếu sai lệch -> Reject 403.
+* Mục đích: Đảm bảo tính toàn vẹn, user không thể dùng Token của Tenant A để gọi vào đường dẫn của Tenant B.
 
 ---
 

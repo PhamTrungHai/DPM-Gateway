@@ -9,12 +9,11 @@ public class CorrelationIdTransform
 	{
 		context.AddRequestTransform(ctx =>
 		{
-			if (!ctx.HttpContext.Request.Headers.TryGetValue("X-Correlation-Id", out var cid))
-				cid = Guid.NewGuid().ToString();
-
-			ctx.ProxyRequest.Headers.Remove("X-Correlation-Id");
-			ctx.ProxyRequest.Headers.Add("X-Correlation-Id", cid.ToString());
-
+			if (ctx.HttpContext.Request.Headers.TryGetValue("X-Correlation-Id", out var cid))
+			{
+				ctx.ProxyRequest.Headers.Remove("X-Correlation-Id");
+				ctx.ProxyRequest.Headers.Add("X-Correlation-Id", cid.ToString());
+			}
 			return ValueTask.CompletedTask;
 		});
 	}
