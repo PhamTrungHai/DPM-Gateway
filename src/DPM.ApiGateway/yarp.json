@@ -1,22 +1,81 @@
 {
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft": "Warning",
+      "Yarp": "Information"
+    }
+  },
+  "AllowedHosts": "*",
+
   "ReverseProxy": {
     "Routes": {
-      "workflow-route": {
-        "ClusterId": "workflow-cluster",
+      // ---------------------------------------------------------
+      // ROUTE 1: PUBLIC AUTH (Login, Register)
+      // ---------------------------------------------------------
+      "auth-public-route": {
+        "ClusterId": "cluster-identity",
+        // Quan trọng: Không set Auth policy để cho phép Anonymous
         "Match": {
-          "Path": "/{tenant}/workflow/api/{**catch-all}"
-        },
-        "Transforms": [
-          { "PathPattern": "/{**catch-all}" }
-        ]
+          "Hosts": [ "*.dpm.local" ],
+          "Path": "api/auth/{**catch-all}"
+        }
+      },
+
+      // ---------------------------------------------------------
+      // ROUTE 2: USER MANAGEMENT (Cần Token)
+      // ---------------------------------------------------------
+      "identity-protected-route": {
+        "ClusterId": "cluster-identity",
+        "AuthorizationPolicy": "default",
+        "Match": {
+          "Hosts": [ "*.dpm.local" ],
+          "Path": "api/users/{**catch-all}"
+        }
+      },
+
+      // ---------------------------------------------------------
+      // ROUTE 3: WORKFLOW API (Nghiệp vụ - Cần Token)
+      // ---------------------------------------------------------
+      "workflow-route": {
+        "ClusterId": "cluster-workflow",
+        //"AuthorizationPolicy": "default", // Tạm thời test, chưa setup Auth
+        "Match": {
+          "Hosts": [ "*.dpm.local" ],
+          "Path": "api/workflows/{**catch-all}"
+        }
       }
     },
+
+    // ---------------------------------------------------------
+    // CLUSTERS
+    // ---------------------------------------------------------
     "Clusters": {
-      "workflow-cluster": {
+
+      // IDENTITY SERVICE (Port 5001)
+      "cluster-identity": {
         "Destinations": {
-          "workflow-api": {
-            "Address": "https://vtgpt.vuthao.com:8047"
+          "identity-dev": {
+            // HTTPS để khớp với launchSettings mặc định của .NET
+            "Address": "https://localhost:5001"
           }
+        },
+        // Bắt buộc phải có đoạn này khi chạy Local HTTPS để không bị lỗi 502/SSL
+        "HttpClient": {
+          "DangerousAcceptAnyServerCertificateValidator": true
+        }
+      },
+
+      // WORKFLOW SERVICE (Port 5002)
+      "cluster-workflow": {
+        "Destinations": {
+          "workflow-dev": {
+            "Address": "https://localhost:5002" // https://vtgpt.vuthao.com:
+          }
+        },
+        // Bắt buộc phải có đoạn này khi chạy Local HTTPS
+        "HttpClient": {
+          "DangerousAcceptAnyServerCertificateValidator": true
         }
       }
     }
